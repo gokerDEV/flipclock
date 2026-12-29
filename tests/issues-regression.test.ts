@@ -204,5 +204,37 @@ describe('GitHub PR #1 & Issue #2 regression suite', () => {
         expect(el.shadowRoot!.querySelectorAll('.card').length).toBe(3);
       }
     });
+
+    it('keeps top and bottom flap digits synchronized across consecutive second flips', async () => {
+      const el = document.createElement('flip-clock') as FlipClockElement;
+      el.setAttribute('mode', 'countdown');
+      el.setAttribute('seconds', '10');
+      document.body.appendChild(el);
+
+      const cards = el.shadowRoot!.querySelectorAll('.card');
+      const secCard = cards[cards.length - 1]!;
+      const readCard = () => ({
+        st: secCard.querySelector('.st')!.textContent,
+        sb: secCard.querySelector('.sb')!.textContent,
+        ft: secCard.querySelector('.ft')!.textContent,
+        fb: secCard.querySelector('.fb')!.textContent,
+        flipping: secCard.classList.contains('is-flipping'),
+      });
+
+      const initial = readCard();
+      expect(initial.st).toBe(initial.sb);
+      expect(initial.ft).toBe(initial.st);
+
+      // Wait for first second tick + settle (~1.6s)
+      await Bun.sleep(1650);
+      const afterFirst = readCard();
+      expect(afterFirst.flipping).toBe(false);
+      // Critical regression check: flapTop MUST match staticTop & staticBottom after settling
+      expect(afterFirst.st).toBe(afterFirst.sb);
+      expect(afterFirst.ft).toBe(afterFirst.st);
+      expect(afterFirst.fb).toBe(afterFirst.st);
+
+      el.remove();
+    });
   });
 });

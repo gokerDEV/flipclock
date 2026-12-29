@@ -1,6 +1,6 @@
 {
   "name": "@goker/flipclock",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Zero-dependency accessible mechanical split-flap clock, countdown, and stopwatch (<flip-clock> Web Component + ESM utilities + copy-paste React components for coss ui, shadcn/ui, and React Spectrum 2) — resurrected from a 2012 jQuery/CSS3 plugin.",
   "type": "module",
   "license": "MIT",

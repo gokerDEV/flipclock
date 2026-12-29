@@ -33,6 +33,7 @@ interface CardRefs {
   flapTop: HTMLSpanElement;
   flapBottom: HTMLSpanElement;
   value: string;
+  settleTimer: ReturnType<typeof setTimeout> | null;
 }
 
 /**
@@ -70,10 +71,16 @@ export class FlipClockElement extends BaseHTMLElement {
     this.#rebuildController();
   }
 
-  /** Clears the active interval when removed from the DOM (preventing leaks). */
+  /** Clears the active interval and pending flip timers when removed from the DOM. */
   disconnectedCallback(): void {
     this.#controller?.stop();
     this.#controller = null;
+    for (const ref of this.#cards.values()) {
+      if (ref.settleTimer !== null) {
+        clearTimeout(ref.settleTimer);
+        ref.settleTimer = null;
+      }
+    }
   }
 
   /** Reconfigures the controller whenever an observed attribute changes. */
@@ -213,6 +220,11 @@ export class FlipClockElement extends BaseHTMLElement {
       const ref = this.#cards.get(seg.key);
       if (!ref || ref.value === seg.value) continue;
 
+      if (ref.settleTimer !== null) {
+        clearTimeout(ref.settleTimer);
+        ref.settleTimer = null;
+      }
+
       const prev = ref.value;
       ref.value = seg.value;
       ref.staticTop.textContent = seg.value;
@@ -225,12 +237,16 @@ export class FlipClockElement extends BaseHTMLElement {
       ref.card.classList.add('is-flipping');
       flipped = true;
 
-      setTimeout(() => {
+      ref.settleTimer = setTimeout(() => {
+        ref.settleTimer = null;
         if (ref.value === seg.value) {
+          ref.staticTop.textContent = seg.value;
           ref.staticBottom.textContent = seg.value;
+          ref.flapTop.textContent = seg.value;
+          ref.flapBottom.textContent = seg.value;
           ref.card.classList.remove('is-flipping');
         }
-      }, 580);
+      }, 520);
     }
 
     const merEl = this.#clockEl.querySelector<HTMLSpanElement>('.meridiem');
@@ -249,8 +265,13 @@ export class FlipClockElement extends BaseHTMLElement {
   }
 
   #buildCards(snapshot: FlipClockSnapshot): void {
-    this.#clockEl.innerHTML = '';
-    this.#cards.clear();
+      for (const existing of this.#cards.values()) {
+        if (existing.settleTimer !== null) {
+          clearTimeout(existing.settleTimer);
+        }
+      }
+      this.#clockEl.innerHTML = '';
+      this.#cards.clear();
 
     snapshot.segments.forEach((seg, idx) => {
       if (idx > 0) {
@@ -296,6 +317,7 @@ export class FlipClockElement extends BaseHTMLElement {
         flapTop,
         flapBottom,
         value: seg.value,
+        settleTimer: null,
       });
     });
 
