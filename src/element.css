@@ -1,0 +1,210 @@
+:host {
+  display: inline-block;
+  font-family: var(--fc-font, 'Outfit', ui-sans-serif, system-ui, sans-serif);
+  --_card-bg: var(--fc-card-bg, #151517);
+  --_card-bg-bottom: var(--fc-card-bg-bottom, #1b1b1e);
+  --_card-fg: var(--fc-card-fg, #f4f4f5);
+  --_card-border: var(--fc-card-border, rgba(255, 255, 255, 0.1));
+  --_hinge: var(--fc-hinge, rgba(0, 0, 0, 0.72));
+  --_label: var(--fc-label, #9b9ba4);
+  --_sep: var(--fc-sep, #6e6e77);
+  --_radius: var(--fc-radius, 10px);
+  --_w: var(--fc-card-width, 84px);
+  --_h: var(--fc-card-height, 96px);
+  --_size: var(--fc-font-size, 52px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.clock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.sep {
+  font-size: calc(var(--_size) * 0.62);
+  font-weight: 600;
+  color: var(--_sep);
+  margin-block-end: 20px;
+  user-select: none;
+}
+
+.card {
+  position: relative;
+  inline-size: var(--_w);
+  block-size: var(--_h);
+  perspective: 420px;
+  border-radius: var(--_radius);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--_size);
+  font-weight: 600;
+  line-height: var(--_h);
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.half {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 50%;
+  overflow: hidden;
+  border: 1px solid var(--_card-border);
+  backface-visibility: hidden;
+}
+
+.half span {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--_h);
+  display: grid;
+  place-items: center;
+  color: var(--_card-fg);
+}
+
+.top {
+  inset-block-start: 0;
+  background: var(--_card-bg);
+  border-block-end: 0;
+  border-radius: var(--_radius) var(--_radius) 0 0;
+}
+
+.top span {
+  inset-block-start: 0;
+}
+
+.bottom {
+  inset-block-end: 0;
+  background: var(--_card-bg-bottom);
+  border-block-start: 0;
+  border-radius: 0 0 var(--_radius) var(--_radius);
+}
+
+.bottom span {
+  inset-block-end: 0;
+}
+
+.hinge {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 2px;
+  margin-block-start: -1px;
+  background: var(--_hinge);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.flap-top {
+  transform-origin: 50% 100%;
+  z-index: 4;
+}
+
+.flap-bottom {
+  transform-origin: 50% 0%;
+  transform: rotateX(90deg);
+  z-index: 5;
+}
+
+.card.is-flipping .flap-top {
+  animation: fc-flip-top 260ms ease-in forwards;
+}
+
+.card.is-flipping .flap-bottom {
+  animation: fc-flip-bottom 320ms 240ms cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+@keyframes fc-flip-top {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes fc-flip-bottom {
+  0% {
+    transform: rotateX(90deg);
+  }
+  82% {
+    transform: rotateX(-4deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.label {
+  font-family: var(--fc-mono, 'Paper Mono', ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--_label);
+}
+
+.meridiem {
+  align-self: flex-start;
+  margin-block-start: 6px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--_card-border);
+  background: var(--_card-bg);
+  color: var(--_card-fg);
+  font-family: var(--fc-mono, 'Paper Mono', ui-monospace, monospace);
+  font-size: 10.5px;
+}
+
+/* ── Classic 2012 Skin (pure dark mechanical split-flap) ──────────────────── */
+
+:host([skin='classic-2012']) {
+  --_card-bg: #0c0c0d;
+  --_card-bg-bottom: #141416;
+  --_card-fg: #ffffff;
+  --_card-border: rgba(255, 255, 255, 0.08);
+  --_hinge: rgba(0, 0, 0, 0.92);
+  --_radius: 8px;
+}
+
+/* ── Minimal Skin (compact, labels hidden) ────────────────────────────────── */
+
+:host([skin='minimal']) {
+  --_w: 66px;
+  --_h: 74px;
+  --_size: 38px;
+  --_radius: 8px;
+}
+
+:host([skin='minimal']) .label {
+  display: none;
+}
+
+:host([skin='minimal']) .sep {
+  margin-block-end: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.is-flipping .flap-top,
+  .card.is-flipping .flap-bottom {
+    animation: none;
+  }
+  .flap-top {
+    display: none;
+  }
+  .flap-bottom {
+    transform: none;
+  }
+}

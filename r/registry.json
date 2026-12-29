@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "goker-ui",
+  "homepage": "https://ui.goker.dev",
+  "items": [
+    {
+      "name": "flipclock-coss",
+      "type": "registry:component",
+      "title": "flipclock (coss ui)",
+      "description": "Accessible mechanical split-flap clock, countdown, and stopwatch for coss ui (Base UI + Tailwind CSS) with classic-2012, modern, and minimal themes.",
+      "path": "r/coss/flipclock.json"
+    },
+    {
+      "name": "flipclock-shadcn",
+      "type": "registry:component",
+      "title": "flipclock (shadcn/ui)",
+      "description": "Accessible mechanical split-flap clock, countdown, and stopwatch for shadcn/ui (Base UI + Tailwind CSS) with classic-2012, modern, and minimal themes.",
+      "path": "r/shadcn/flipclock.json"
+    },
+    {
+      "name": "flipclock-spectrum",
+      "type": "registry:component",
+      "title": "flipclock (React Spectrum 2)",
+      "description": "Accessible mechanical split-flap clock, countdown, and stopwatch for Adobe React Spectrum 2 (@react-spectrum/s2) with Button variant=\"premium\".",
+      "path": "r/spectrum/flipclock.json"
+    }
+  ]
+}
