@@ -1,5 +1,6 @@
 import '../src/element.js';
 import type { FlipClockElement } from '../src/element.js';
+import { playMechanicalClick } from '../src/sound.js';
 import cossReg from '../r/coss/flipclock.json';
 import shadcnReg from '../r/shadcn/flipclock.json';
 import spectrumReg from '../r/spectrum/flipclock.json';
@@ -94,13 +95,27 @@ function initShowcase(): void {
     syncToggle();
   });
 
+  const syncSound = () => {
+    if (!soundBtn) return;
+    const enabled = clock.sound;
+    soundBtn.textContent = enabled ? 'Sound: On' : 'Sound: Off';
+    soundBtn.setAttribute('aria-pressed', String(enabled));
+    soundBtn.classList.toggle('is-primary', enabled);
+  };
+
   soundBtn?.addEventListener('click', () => {
-    clock.sound = !clock.sound;
-    soundBtn.textContent = clock.sound ? 'Click sound: On' : 'Click sound: Off';
+    const next = !clock.sound;
+    clock.sound = next;
+    syncSound();
+    if (next) {
+      // Unlock Web Audio synchronously inside user gesture & confirm sound is active
+      playMechanicalClick();
+    }
   });
 
   clock.addEventListener('fc:complete', syncToggle);
   syncToggle();
+  syncSound();
 }
 
 function hydrateRegistryPanels(): void {

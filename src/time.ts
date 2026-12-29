@@ -138,7 +138,8 @@ export function getClockSnapshot(
     const remainingMs =
       typeof options.targetMs === 'number' ? Math.max(0, options.targetMs - nowMs) : 0;
     const completed = remainingMs <= 0;
-    const { days, hours, minutes, seconds } = decomposeDuration(remainingMs);
+    const displayMs = Math.ceil(remainingMs / 1000) * 1000;
+    const { days, hours, minutes, seconds } = decomposeDuration(displayMs);
     const segments: FlipClockSegment[] = [];
     if (options.showDays || days > 0) {
       segments.push({ key: 'days', label: 'Days', value: padDigits(days) });
@@ -217,7 +218,8 @@ export function createFlipClockController(
       ? Math.round(options.seconds * 1000)
       : null;
 
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let running = false;
   let targetMs: number | null =
     mode === 'countdown'
       ? parsedTarget
@@ -234,7 +236,7 @@ export function createFlipClockController(
     const now = Date.now();
     const elapsedMs =
       mode === 'stopwatch'
-        ? accumulatedElapsedMs + (timer !== null ? now - stopwatchStartMs : 0)
+        ? accumulatedElapsedMs + (running ? now - stopwatchStartMs : 0)
         : 0;
     return getClockSnapshot(
       {
@@ -251,20 +253,56 @@ export function createFlipClockController(
   let snapshot = compute();
 
   const stop = (): void => {
-    if (timer !== null) {
+    if (running) {
       if (mode === 'stopwatch') {
         accumulatedElapsedMs += Date.now() - stopwatchStartMs;
       }
-      clearInterval(timer);
+      running = false;
+    }
+    if (timer !== null) {
+      clearTimeout(timer);
       timer = null;
     }
+  };
+
+  const computeNextDelay = (snap: FlipClockSnapshot): number => {
+    // Respect explicit fast test intervals (< 1000ms) directly
+    if (intervalMs < 1000) return intervalMs;
+
+    const cushion = 15;
+    if (mode === 'countdown') {
+      const displayedSec = Math.ceil(snap.remainingMs / 1000);
+      const nextBoundaryMs = Math.max(0, (displayedSec - 1) * 1000);
+      const msUntilChange = Math.max(0, snap.remainingMs - nextBoundaryMs);
+      return Math.min(intervalMs + cushion, msUntilChange + cushion);
+    }
+
+    if (mode === 'stopwatch') {
+      const rem = 1000 - (snap.elapsedMs % 1000);
+      return rem + cushion;
+    }
+
+    // Live wall clock aligned to exact second boundary
+    const rem = 1000 - (Date.now() % 1000);
+    return rem + cushion;
+  };
+
+  const scheduleNext = (): void => {
+    if (!running) return;
+    const delay = computeNextDelay(snapshot);
+    timer = setTimeout(() => {
+      timer = null;
+      if (!running) return;
+      tick();
+      scheduleNext();
+    }, delay);
   };
 
   const tick = (): void => {
     snapshot = compute();
     options.onTick?.(snapshot);
 
-    // Issue #2: automatically clearInterval once countdown reaches zero
+    // Issue #2: automatically clear timer once countdown reaches zero
     if (mode === 'countdown' && snapshot.completed) {
       stop();
       if (!completedFired) {
@@ -275,9 +313,10 @@ export function createFlipClockController(
   };
 
   const start = (): void => {
-    if (timer !== null) return;
+    if (running) return;
     if (mode === 'countdown' && completedFired) return;
 
+    running = true;
     if (mode === 'stopwatch') {
       stopwatchStartMs = Date.now();
     } else if (mode === 'countdown' && !parsedTarget && durationMs !== null && snapshot.remainingMs > 0) {
@@ -285,8 +324,8 @@ export function createFlipClockController(
     }
 
     tick();
-    if (mode === 'countdown' && snapshot.completed) return;
-    timer = setInterval(tick, intervalMs);
+    if (!running) return;
+    scheduleNext();
   };
 
   const reset = (): void => {
@@ -309,7 +348,7 @@ export function createFlipClockController(
     start,
     stop,
     reset,
-    isRunning: () => timer !== null,
+    isRunning: () => running,
     getSnapshot: () => snapshot,
   };
 }

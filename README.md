@@ -61,7 +61,7 @@ clock.start();
 | :--- | :---: | :---: | :---: |
 | `dist/flipclock.js` (Core ESM) | **4.24 KB** | **1.69 KB** | **1.48 KB** |
 | `dist/flipclock.iife.js` (Script tag) | **4.80 KB** | **1.99 KB** | **1.75 KB** |
-| `dist/element.js` (`<flip-clock>` Web Component) | **12.20 KB** | **4.30 KB** | **3.74 KB** |
+| `dist/element.js` (`<flip-clock>` Web Component) | **11.71 KB** | **4.23 KB** | **3.67 KB** |
 
 > **2012 vs 2026 note:** The 2012 release only animated in WebKit browsers (`-webkit-` prefixes), required jQuery 1.8.3 (93.6 KB) plus an external `click.mp3`. v3.0 works across all modern browsers with standard 3D CSS, zero dependencies, `prefers-reduced-motion` support, and synthesized Web Audio click sound.
 

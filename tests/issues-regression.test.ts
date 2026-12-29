@@ -236,5 +236,26 @@ describe('GitHub PR #1 & Issue #2 regression suite', () => {
 
       el.remove();
     });
+
+    it('ticks countdown seconds monotonically every ~1s without stalling or skipping', async () => {
+      const seen: string[] = [];
+      const controller = createFlipClockController({
+        mode: 'countdown',
+        seconds: 10,
+        onTick: (snap) => {
+          const sec = snap.segments[snap.segments.length - 1]?.value;
+          if (sec && seen[seen.length - 1] !== sec) {
+            seen.push(sec);
+          }
+        },
+      });
+
+      controller.start();
+      await Bun.sleep(3200);
+      controller.stop();
+
+      // Should cleanly step 10 -> 09 -> 08 -> 07 with zero skipped or stalled seconds
+      expect(seen.slice(0, 4)).toEqual(['10', '09', '08', '07']);
+    });
   });
 });
